@@ -21,6 +21,8 @@ export type Timesheet = {
   userId: string
   // ISO week, e.g. 2026-W47
   week: string
+  // The owner's time zone (IANA name): the days are theirs, and so are the times shown
+  timeZone: string
   // Monday to Sunday
   days: TimesheetDay[]
   totalMinutes: number

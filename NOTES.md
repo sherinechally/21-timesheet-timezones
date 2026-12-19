@@ -1,9 +1,5 @@
 # Notes
 
-> **Status:** the code changes below were reverted on 18 December 2026, so they can be
-> reapplied and reviewed step by step. The code is back to its original state, with the one
-> original failing test. The observations and planned fixes below still stand.
-
 ## The bug
 
 Reni (Sofia) reported that her early-morning hours showed up on the wrong day: her Monday

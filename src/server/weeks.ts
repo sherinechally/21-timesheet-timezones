@@ -20,13 +20,14 @@ export function daysOf(week: string) {
   return Array.from({ length: 7 }, (_, i) => new Date(monday + i * DAY_MS).toISOString().slice(0, 10))
 }
 
-// The instants the week runs between: from its Monday at midnight to the next one's
-export function weekRange(week: string) {
-  const start = new Date(`${mondayOf(week)}T00:00:00Z`)
-  return { start, end: new Date(start.getTime() + 7 * DAY_MS) }
-}
-
-// The day an instant falls on
-export function dayOf(instant: string) {
-  return new Date(instant).toISOString().slice(0, 10)
+// The day an instant falls on where someone lives (`timeZone` is an IANA name), as YYYY-MM-DD
+export function dayOf(instant: string, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date(instant))
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}`
 }

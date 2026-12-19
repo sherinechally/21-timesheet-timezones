@@ -35,4 +35,15 @@ describe('TimesheetPage', () => {
     await userEvent.selectOptions(await screen.findByRole('combobox'), 'tom')
     expect(await screen.findByText('Week total: 2:15')).toBeTruthy()
   })
+
+  it("shows a manager the employee's own days and times", async () => {
+    const store = setup('max')
+    store.addUser({ id: 'reni', name: 'Reni Ivanova', role: 'employee', timeZone: 'Europe/Sofia' })
+    store.addEntry({ userId: 'reni', startedAt: '2026-11-15T22:30:00Z', minutes: 120, note: 'Early start' })
+    render(<TimesheetPage week="2026-W47" />)
+    await userEvent.selectOptions(await screen.findByRole('combobox'), 'reni')
+    const monday = await screen.findByRole('region', { name: 'Mon 16 Nov' })
+    expect(within(monday).getByRole('heading').textContent).toBe('Mon 16 Nov: 2:00')
+    expect(within(monday).getByText('00:30 2:00 Early start')).toBeTruthy()
+  })
 })

@@ -65,7 +65,7 @@ export function TimesheetPage({ week }: { week: string }) {
               <ul>
                 {day.entries.map((entry) => (
                   <li key={entry.id}>
-                    {formatTime(entry.startedAt)} {formatMinutes(entry.minutes)} {entry.note}
+                    {formatTime(entry.startedAt, timesheet.timeZone)} {formatMinutes(entry.minutes)} {entry.note}
                   </li>
                 ))}
               </ul>

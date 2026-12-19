@@ -55,4 +55,45 @@ describe('GET /api/timesheets/:userId', () => {
     expect(days['2026-11-18']).toBe(90)
     expect(days['2026-11-17']).toBe(0)
   })
+
+  // Reni's Monday 16 November, 00:30 to 02:30 in Sofia: Sunday night in UTC, the week before
+  it('counts an early Monday in its own week, not the Sunday before', () => {
+    const { store, handle } = setup()
+    store.addEntry({ userId: 'reni', startedAt: '2026-11-15T22:30:00Z', minutes: 120, note: 'Early start' })
+    const thisWeek = handle({ method: 'GET', url: '/api/timesheets/reni?week=2026-W47', userId: 'reni' }).body
+    expect(dayMinutes(thisWeek)['2026-11-16']).toBe(120)
+    expect((thisWeek as { totalMinutes: number }).totalMinutes).toBe(120)
+    const lastWeek = handle({ method: 'GET', url: '/api/timesheets/reni?week=2026-W46', userId: 'reni' }).body
+    expect((lastWeek as { totalMinutes: number }).totalMinutes).toBe(0)
+  })
+
+  it("uses the employee's time zone, not the manager's", () => {
+    const { store, handle } = setup()
+    store.addEntry({ userId: 'reni', startedAt: '2026-11-17T22:15:00Z', minutes: 90, note: 'Night shift handover' })
+    const days = dayMinutes(handle({ method: 'GET', url: '/api/timesheets/reni?week=2026-W47', userId: 'max' }).body)
+    expect(days['2026-11-18']).toBe(90)
+  })
+
+  it('counts a Sydney morning on its own day', () => {
+    const { store, handle } = setup()
+    store.addUser({ id: 'ava', name: 'Ava', role: 'employee', timeZone: 'Australia/Sydney' })
+    // 08:00 on Friday 20 November in Sydney (UTC+11)
+    store.addEntry({ userId: 'ava', startedAt: '2026-11-19T21:00:00Z', minutes: 60, note: 'Stand-up' })
+    const days = dayMinutes(handle({ method: 'GET', url: '/api/timesheets/ava?week=2026-W47', userId: 'ava' }).body)
+    expect(days['2026-11-20']).toBe(60)
+    expect(days['2026-11-19']).toBe(0)
+  })
+
+  // Sofia moves its clocks back on Sunday 25 October 2026 (UTC+3 to UTC+2), so 21:30 UTC is
+  // 00:30 the next day before the change and 23:30 the same day after it
+  it('keeps the days right across a clock change', () => {
+    const { store, handle } = setup()
+    store.addEntry({ userId: 'reni', startedAt: '2026-10-18T21:30:00Z', minutes: 45, note: 'Before the change' })
+    store.addEntry({ userId: 'reni', startedAt: '2026-10-25T21:30:00Z', minutes: 30, note: 'After the change' })
+    const days = dayMinutes(handle({ method: 'GET', url: '/api/timesheets/reni?week=2026-W43', userId: 'reni' }).body)
+    expect(days['2026-10-19']).toBe(45)
+    expect(days['2026-10-25']).toBe(30)
+    const nextWeek = handle({ method: 'GET', url: '/api/timesheets/reni?week=2026-W44', userId: 'reni' }).body
+    expect((nextWeek as { totalMinutes: number }).totalMinutes).toBe(0)
+  })
 })

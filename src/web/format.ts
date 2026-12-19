@@ -13,7 +13,7 @@ export function formatMinutes(minutes: number) {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-// When an entry started, as the page lists it: "00:30"
-export function formatTime(instant: string) {
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(instant))
+// When an entry started, as the page lists it, in the timesheet owner's time zone: "00:30"
+export function formatTime(instant: string, timeZone: string) {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(instant))
 }
